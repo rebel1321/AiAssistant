@@ -1,5 +1,5 @@
-import generateToken from "../config/token";
-import User from "../models/userModel";
+import generateToken from "../config/token.js";
+import User from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 export const signUp =async (req, res) => {
   try {
