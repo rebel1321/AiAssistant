@@ -1,9 +1,13 @@
-import React from 'react'
+import React from "react";
 
 function Home() {
+  Home;
   return (
-    <div>Home</div>
-  )
+    <div className="w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col p-[20px] gap-[20px] ">
+
+    </div>
+  );
 }
 
-export default Home
+export default Home;
+// 3:37

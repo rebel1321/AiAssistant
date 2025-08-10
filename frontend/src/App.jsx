@@ -10,15 +10,16 @@ import Customize2 from "./pages/Customize2";
 
 function App() {
   const { userData,setUserData } = useUser();
+  console.log(userData);
   return (
     <div>
       <ToastContainer />
     <Routes>
-      <Route path="/" element={(userData?.assistantImage && userData.assistantName)?<Home />:<Navigate to={"/customize"} />} />
-      <Route path="/signup" element={!userData?<Signup />:<Navigate to={"/"} />} />
-      <Route path="/signin" element={!userData?<Signin />:<Navigate to={"/"} />} />
-      <Route path="/customize" element={userData?<Customize />:<Navigate to={"/signin"} />} />
-      <Route path="/customize2" element={userData?<Customize2 />:<Navigate to={"/signin"} />} />
+      <Route path="/" element={(userData?.user?.assistantImage && userData?.user?.assistantName)?<Home />:<Navigate to={"/customize"} />} />
+      <Route path="/signup" element={!userData?<Signup />:<Navigate to={"/customize"} />} />
+      <Route path="/signin" element={!userData?<Signin />:<Navigate to={"/customize"} />} />
+      <Route path="/customize" element={userData?<Customize />:<Navigate to={"/signup"} />} />
+      <Route path="/customize2" element={userData?<Customize2 />:<Navigate to={"/signup"} />} />
     </Routes>
     </div>
   )

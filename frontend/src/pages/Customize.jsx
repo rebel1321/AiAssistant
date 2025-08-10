@@ -8,6 +8,8 @@ import image5 from "../assets/image5.png"
 import image6 from "../assets/image6.jpeg"
 import image7 from "../assets/image7.jpeg"
 import {RiImageAddFill} from "react-icons/ri"
+import {MdKeyboardBackspace} from "react-icons/md"
+
 import { useUser } from '../context/UserContext'
 import { useNavigate } from 'react-router-dom'
 function Customize() {
@@ -21,7 +23,9 @@ function Customize() {
     setFrontendImage(URL.createObjectURL(file))
   }
   return (
-    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col p-[20px] gap-[20px] '>
+    <div className='w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col p-[20px] gap-[20px] relative'>
+      <MdKeyboardBackspace className='absolute top-[30px] left-[30px] text-white cursor-pointer w-[25px] h-[25px]' onClick={() => navigate('/')} />
+      
       <h1 className='text-white text-[30px] mb-[40px] text-center'>Select your <span className='text-blue-200'>Assistant Image</span></h1>
       <div className='w-full max-w-[60%] flex justify-center items-center flex-wrap gap-[15px]'>
         <Card image={image1} />
