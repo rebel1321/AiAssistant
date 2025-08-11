@@ -16,10 +16,10 @@ function App() {
       <ToastContainer />
     <Routes>
       <Route path="/" element={(userData?.user?.assistantImage && userData?.user?.assistantName)?<Home />:<Navigate to={"/customize"} />} />
-      <Route path="/signup" element={!userData?<Signup />:<Navigate to={"/customize"} />} />
-      <Route path="/signin" element={!userData?<Signin />:<Navigate to={"/customize"} />} />
-      <Route path="/customize" element={userData?<Customize />:<Navigate to={"/signup"} />} />
-      <Route path="/customize2" element={userData?<Customize2 />:<Navigate to={"/signup"} />} />
+      <Route path="/signup" element={!userData?.user?<Signup />:<Navigate to={"/customize"} />} />
+      <Route path="/signin" element={!userData?.user?<Signin />:<Navigate to={"/customize"} />} />
+      <Route path="/customize" element={userData?.user?<Customize />:<Navigate to={"/signin"} />} />
+      <Route path="/customize2" element={userData?.user?<Customize2 />:<Navigate to={"/signin"} />} />
     </Routes>
     </div>
   )

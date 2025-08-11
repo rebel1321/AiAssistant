@@ -11,6 +11,7 @@ function Customize2() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const handleUpdateAssistant = async () => {
+    setLoading(true);
     try {
       const formData = new FormData();
       formData.append('assistantName', assistantName);
@@ -47,7 +48,7 @@ function Customize2() {
       <input type="text" placeholder='Assistant Name' className='w-full max-w-[600px] h-[60px]  outline-none border-2 border-white bg-transparent text-white placeholder-gray-300 px-[20px] py-[10px] rounded-full text-[18px]' required value={assistantName} onChange={(e) => setAssistantName(e.target.value)} />
       {assistantName && <button className='min-w-[200px] h-[60px] mt-[30px] bg-blue-500 text-white rounded-full font-semibold text-[19px] cursor-pointer' disabled={loading} onClick={() => {
         handleUpdateAssistant()
-        setLoading(true);
+        
       }}>{loading ? 'Creating Assistant...' : 'Create Assistant'}</button>
 }
     </div>
