@@ -23,6 +23,18 @@ function UserContext({ children }) {
       console.error(error)
     }
   }
+  const getGeminiResponse = async (command)=>{
+    try {
+      const response = await axios.post(`${serverUrl}/api/user/asktoassistant`, {
+        command
+      }, {
+        withCredentials: true
+      })
+      return response.data
+    } catch (error) {
+      console.error(error)
+    }
+  }
   useEffect(() => {
     handleCurrentUser()
   }, [])
@@ -36,7 +48,8 @@ function UserContext({ children }) {
     backendImage,
     setBackendImage,
     selectedImage,
-    setSelectedImage
+    setSelectedImage,
+    getGeminiResponse
   }
   return (
     <div>
