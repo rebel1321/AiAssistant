@@ -72,7 +72,7 @@ All authentication routes are prefixed with `/api/auth`
 - **Request Body:**
   ```json
   {
-    "username": "string",
+    "name": "string",
     "email": "string",
     "password": "string"
   }
@@ -80,8 +80,8 @@ All authentication routes are prefixed with `/api/auth`
 - **Response:** Success message with user data
 - **Status Codes:**
   - `201` - User created successfully
-  - `400` - Invalid input data
-  - `409` - User already exists
+  - `400` - Invalid input data or email already exists
+  - `500` - Internal server error
 
 #### 2. User Login
 - **Endpoint:** `POST /api/auth/signin`
@@ -93,11 +93,11 @@ All authentication routes are prefixed with `/api/auth`
     "password": "string"
   }
   ```
-- **Response:** Success message with JWT token (set as HTTP-only cookie)
+- **Response:** Success message with user data (JWT token set as HTTP-only cookie)
 - **Status Codes:**
   - `200` - Login successful
-  - `401` - Invalid credentials
-  - `400` - Invalid input data
+  - `400` - Invalid credentials or user not found
+  - `500` - Internal server error
 
 #### 3. User Logout
 - **Endpoint:** `GET /api/auth/logout`
@@ -106,6 +106,72 @@ All authentication routes are prefixed with `/api/auth`
 - **Response:** Success message
 - **Status Codes:**
   - `200` - Logout successful
+  - `500` - Internal server error
+
+### User Routes
+
+All user routes are prefixed with `/api/user` and require authentication
+
+#### 1. Get Current User Profile
+- **Endpoint:** `GET /api/user/profile`
+- **Description:** Get current authenticated user's profile information
+- **Authentication:** Required (JWT token in cookie)
+- **Request Body:** None
+- **Response:** User profile data (excluding password)
+- **Status Codes:**
+  - `200` - Profile retrieved successfully
+  - `404` - User not found
+  - `401` - Unauthorized
+  - `500` - Internal server error
+
+#### 2. Update Assistant Settings
+- **Endpoint:** `POST /api/user/update`
+- **Description:** Update assistant name and image
+- **Authentication:** Required (JWT token in cookie)
+- **Content-Type:** `multipart/form-data`
+- **Request Body:**
+  ```json
+  {
+    "assistantName": "string",
+    "imageUrl": "string (optional if file uploaded)"
+  }
+  ```
+- **File Upload:** `assistantImage` (optional image file)
+- **Response:** Updated user data
+- **Status Codes:**
+  - `200` - Assistant updated successfully
+  - `404` - User not found
+  - `500` - Image upload failed or internal server error
+
+#### 3. Ask Assistant
+- **Endpoint:** `POST /api/user/asktoassistant`
+- **Description:** Send command to AI assistant and get response
+- **Authentication:** Required (JWT token in cookie)
+- **Request Body:**
+  ```json
+  {
+    "command": "string"
+  }
+  ```
+- **Response:** AI assistant response with type and data
+- **Supported Command Types:**
+  - `get_date` - Get current date
+  - `get_time` - Get current time
+  - `get_day` - Get current day
+  - `get_month` - Get current month
+  - `general` - General conversation
+  - `google_search` - Google search query
+  - `youtube_search` - YouTube search query
+  - `youtube_play` - Play YouTube video
+  - `calculator_open` - Open calculator
+  - `instagram_open` - Open Instagram
+  - `facebook_open` - Open Facebook
+  - `weather_show` - Show weather information
+- **Status Codes:**
+  - `200` - Command processed successfully
+  - `400` - Unknown command type
+  - `401` - Unauthorized
+  - `500` - Invalid response from assistant or internal server error
 
 ### Health Check
 
