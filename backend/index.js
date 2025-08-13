@@ -5,7 +5,6 @@ import authRouter from './routes/authRoutes.js';
 import userRouter from './routes/userRoutes.js';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import geminiResponse from './gemini.js';
 dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
