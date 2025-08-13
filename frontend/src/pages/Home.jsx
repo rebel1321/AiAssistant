@@ -3,12 +3,20 @@ import { useUser } from "../context/UserContext";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
+import aiImg from '../assets/ai.gif'
+import userImg from '../assets/user.gif'
+import { CgMenuRight } from 'react-icons/cg'
+import { RxCross1 } from 'react-icons/rx'
 
 function Home() {
   const { userData, serverUrl, setUserData, getGeminiResponse } = useUser();
   const [listening, setListening] = useState(false)
+  const [userText, setUserText] = useState("")
+  const [aiText, setAiText] = useState("")
+  const [ham,setHam] = useState(false)
   const isSpeakingRef = useRef(false)
   const recognitionRef = useRef(null);
+  const isRecognizingRef = useRef(null);
   const synth = window.speechSynthesis
   const navigate = useNavigate();
   const handleLogout = async () => {
@@ -28,36 +36,42 @@ function Home() {
       console.error(error);
     }
   };
-  const startRecognition=()=>{
+  const startRecognition = () => {
+    if(!isSpeakingRef.current && !isRecognizingRef.current){
     try {
       recognitionRef.current?.start();
-      setListening(true);
+      console.log("Speech recognition started");
     } catch (error) {
-      if(!error.message.includes("start")){
+      if (!error.message.includes("start")) {
         console.error("Error starting speech recognition:", error);
       }
     }
   }
+  }
   const speak = (text) => {
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang='hi-IN';
+    utterance.lang = 'hi-IN';
     const voices = synth.getVoices();
-    const hindiVoice = voices.find(v=>v.lang==='hi-IN');
-    if(hindiVoice){
-      utterance.voice=hindiVoice;
+    const hindiVoice = voices.find(v => v.lang === 'hi-IN');
+    if (hindiVoice) {
+      utterance.voice = hindiVoice;
     }
 
     isSpeakingRef.current = true;
     utterance.onend = () => {
+      setAiText("");
       isSpeakingRef.current = false;
-      startRecognition();
+      setTimeout(() => {
+        startRecognition();
+      }, 800);
     };
+    synth.cancel(); // Cancel any ongoing speech before starting new one
     synth.speak(utterance);
   };
   const handleCommand = (data) => {
     const { type, userInput, response } = data;
     if (response) speak(response);
-    
+
 
     if (type === "google_search") {
       const query = encodeURIComponent(userInput);
@@ -89,19 +103,24 @@ function Home() {
     const recognition = new SpeechRecognition();
     recognition.continuous = true;
     recognition.lang = "en-US";
+    recognitionRef.interimResults = false;
     recognitionRef.current = recognition;
+    let isMounted = true
 
-    const isRecognizingRef = { current: false };
+    const startTimeout = setTimeout(() => {
+      if (isMounted && !isSpeakingRef.current && !isRecognizingRef.current) {
 
-    const safeRecognition = ()=>{
-      if(!isSpeakingRef.current && !isRecognizingRef.current){
         try {
           recognition.start();
-        } catch (error) {
-          console.error("Error starting speech recognition:", error);
+          console.log("Recognition requested to start")
+        } catch (e) {
+          if(e.name!=="InvalidStateError") {
+            console.error("Error starting speech recognition:", e);
+          }
         }
       }
-    }
+    }, 1000);
+    
     recognition.onstart = () => {
       isRecognizingRef.current = true;
       setListening(true);
@@ -110,19 +129,37 @@ function Home() {
       isRecognizingRef.current = false;
       setListening(false);
 
-      if(!isSpeakingRef.current) {
+      if (isMounted && !isSpeakingRef.current) {
         setTimeout(() => {
-          safeRecognition();
+          if(isMounted){
+            try{
+              recognition.start();
+              console.log("Recognition restarted")
+            }catch(e){
+              if(e.name!=="InvalidStateError") {
+                console.error("Error restarting speech recognition:", e);
+              }
+            }
+          }
         }, 1000);
       }
     };
     recognition.onerror = (event) => {
-      console.error("Speech recognition error:", event.error);
+      console.warn("Speech recognition error:", event.error);
       isRecognizingRef.current = false;
       setListening(false);
-      if(event.error!=="aborted" && !isSpeakingRef.current) {
+      if (event.error !== "aborted" && isMounted&& !isSpeakingRef.current) {
         setTimeout(() => {
-          safeRecognition();
+          if(isMounted){
+            try{
+              recognition.start();
+              console.log("Recognition restarted after error")
+            }catch(e){
+              if(e.name!=="InvalidStateError") {
+                console.error("Error starting speech recognition:", e);
+              }
+            }
+          }
         }, 1000);
       }
     };
@@ -133,37 +170,69 @@ function Home() {
           .toLowerCase()
           .includes(userData?.user?.assistantName.toLowerCase())
       ) {
+        setAiText("");
+        setUserText(transcript);
         recognition.stop();
         isRecognizingRef.current = false;
         setListening(false);
         const data = await getGeminiResponse(transcript);
         handleCommand(data);
+        setAiText(data.response);
+        setUserText("");
       }
     };
-    const fallback=setInterval(()=>{
-      if(!isRecognizingRef.current && !isSpeakingRef.current) {
-        safeRecognition();
-      }
-    },10000);
-    safeRecognition()
-    return ()=>{
+    
+      const greeting = new SpeechSynthesisUtterance(`Hello ${userData?.user?.name}, what can I help you with`);
+      greeting.lang='hi-IN';
+      
+      window.speechSynthesis.speak(greeting);
+  
+    return () => {
+      isMounted = false;
+      clearTimeout(startTimeout);
       recognition.stop();
       setListening(false);
       isRecognizingRef.current = false;
-      clearInterval(fallback);
+      
     }
   }, []);
 
   return (
-    <div className="w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col gap-[15px] relative">
+    <div className="w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353] flex justify-center items-center flex-col gap-[15px] relative overflow-hidden">
+      <CgMenuRight className="lg:hidden text-white absolute top-[20px] right-[20px] w-[25px] h-[25px]" onClick={() => setHam(true)} />
+      <div className={`absolute lg:hidden top-0 w-full h-full bg-[#00000053] backdrop-blur-lg p-[20px] flex flex-col items-start gap-[20px] ${ham ? "translate-x-0" : "translate-x-full"} transition-transform`}>
+        <RxCross1 className=" text-white absolute top-[20px] right-[20px] w-[25px] h-[25px] " onClick={() => setHam(false)} />
+        <button
+          className="min-w-[150px] h-[60px] bg-blue-500   text-white rounded-full font-semibold text-[19px] cursor-pointer"
+          onClick={handleLogout}
+        >
+          Logout
+        </button>
+        <button
+          className="min-w-[150px] h-[60px]  bg-blue-500  text-white rounded-full font-semibold text-[19px] px-[20px] py[10px] cursor-pointer"
+          onClick={() => navigate("/customize")}
+        >
+          Customize Assistant
+        </button>
+        <div className="w-full h-[2px] bg-gray-400"></div>
+        <h1 className="text-white font-semibold text-19px">History</h1>
+        <div className="w-full h-[500px] gap-[20px] overflow-y-auto flex flex-col">
+          {userData.user.history?.map((his, index) => (
+            <span key={index} className="text-gray-300 text-[18px]">{his}</span>
+          ))}
+        </div>
+
+      </div>
+      
+
       <button
-        className="min-w-[150px] h-[60px] mt-[30px] bg-blue-500 absolute top-[20px] right-[20px] text-white rounded-full font-semibold text-[19px] cursor-pointer"
+        className="min-w-[150px] h-[60px] mt-[30px] bg-blue-500 absolute top-[20px] right-[20px] text-white rounded-full font-semibold text-[19px] cursor-pointer hidden lg:block"
         onClick={handleLogout}
       >
         Logout
       </button>
       <button
-        className="min-w-[150px] h-[60px] mt-[30px] bg-blue-500 absolute top-[100px] right-[20px] text-white rounded-full font-semibold text-[19px] px-[20px] py[10px] cursor-pointer"
+        className="min-w-[150px] h-[60px] mt-[30px] bg-blue-500 absolute top-[100px] right-[20px] text-white rounded-full font-semibold text-[19px] px-[20px] py[10px] cursor-pointer hidden lg:block"
         onClick={() => navigate("/customize")}
       >
         Customize Assistant
@@ -179,6 +248,9 @@ function Home() {
       <h1 className="text-white text-[18px] font-bold">
         I'm {userData?.user?.assistantName}
       </h1>
+      {!aiText && <img src={userImg} alt="" className="w-[200px]" />}
+      {aiText && <img src={aiImg} alt="" className="w-[200px]" />}
+      <h1 className="text-white text-[18px] font-semibold text-wrap">{userText ? userText : aiText ? aiText : null}</h1>
     </div>
   );
 }

@@ -52,6 +52,8 @@ export const askToAssistant=async(req,res)=>{
   try {
     const {command} = req.body
     const user =await User.findById(req.userId).select('-password');
+    user.history.push(command)
+    user.save()
     const userName = user.name 
     const assistantName = user.assistantName;
 
