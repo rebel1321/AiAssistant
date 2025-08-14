@@ -11,7 +11,7 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json());
 app.use(cookieParser());
 app.use(cors({
-  origin: true,
+  origin: "https://ai-assistant-seven-eta.vercel.app",
   credentials: true
 }))
 app.get('/', (req, res) => {
@@ -24,4 +24,5 @@ app.use("/api/user",userRouter)
 app.listen(PORT, () => {
   connectDB()
   console.log(`Server is running on port ${PORT}`);
+
 });
